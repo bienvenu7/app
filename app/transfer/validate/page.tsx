@@ -214,6 +214,10 @@ function ValidateFlow() {
     countryFrom?.name,
   );
   const isWhatsappCardOrigin = paymentCardOrigin !== null;
+  // Hors Russie, le client choisit d’abord le réseau de dépôt : c’est
+  // ce réseau qui sera lié à la transaction et envoyé sur WhatsApp.
+  const mustChooseDepositNetwork =
+    paymentCardOrigin !== null && paymentCardOrigin !== "ru";
 
   const { cards, isLoading: isLoadingCards } = useGetCards(
     isWhatsappCardOrigin ? undefined : countryFrom?.id,
@@ -234,9 +238,15 @@ function ValidateFlow() {
     pickedNetworkId &&
     paymentNetworks.some((network) => network.id === pickedNetworkId)
       ? pickedNetworkId
-      : paymentNetworks.length === 1 || (hasLinkedCard && paymentNetworks.length)
+      : hasLinkedCard && paymentNetworks.length
         ? paymentNetworks[0].id
-        : null;
+        : !mustChooseDepositNetwork && paymentNetworks.length === 1
+          ? paymentNetworks[0].id
+          : null;
+  const showNetworkChoice =
+    !hasLinkedCard &&
+    paymentNetworks.length > 0 &&
+    (mustChooseDepositNetwork || paymentNetworks.length > 1);
 
   const paymentCards = useMemo(
     () =>
@@ -303,13 +313,13 @@ function ValidateFlow() {
       isSendingWhatsappCard
     )
       return;
+    if (mustChooseDepositNetwork && !hasLinkedCard && !pickedNetworkId) return;
     const transactionId = tx.id ?? txId;
     if (!transactionId) return;
 
     try {
       await sendWhatsappCard({
         transactionId,
-        origin: paymentCardOrigin,
         networkId: selectedNetworkId,
       });
       setWhatsappCardSent(true);
@@ -345,6 +355,10 @@ function ValidateFlow() {
 
   const handleConfirm = async () => {
     if (!tx || !txId || isSubmitting) return;
+    if (!tx.card && !whatsappCardSent) {
+      toast.error(t("validate.needPaymentCoords"));
+      return;
+    }
     if (!proofFiles.length) {
       toast.error(t("validate.addProof"));
       return;
@@ -623,7 +637,7 @@ function ValidateFlow() {
                     <p className={styles.payMethodsHint}>
                       {t("validate.noNetworks")}
                     </p>
-                  ) : paymentNetworks.length > 1 && !hasLinkedCard ? (
+                  ) : showNetworkChoice ? (
                     <>
                       <p className={styles.payMethodsHint}>
                         {t("validate.chooseNetwork")}

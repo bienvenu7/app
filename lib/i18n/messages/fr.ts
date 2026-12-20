@@ -407,6 +407,8 @@ const fr = {
     contactSupport: "Contacter les services client",
     russiaSendError:
       "Impossible d'envoyer les coordonnées de paiement. Réessayez.",
+    needPaymentCoords:
+      "Recevez d'abord les coordonnées de paiement sur WhatsApp.",
     supportWhatsappDraft:
       "Bonjour, je n'arrive pas à recevoir les coordonnées de paiement sur WhatsApp pour la transaction {txid}. Mon numéro WhatsApp n'est peut-être pas correct ou à jour sur mon profil. Merci de m'aider.",
   },

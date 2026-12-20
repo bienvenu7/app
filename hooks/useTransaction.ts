@@ -20,7 +20,6 @@ import {
   type QueryClient,
 } from "@tanstack/react-query";
 import { unwrapAction } from "@/lib/auth-errors";
-import type { WhatsappCardOrigin } from "@/lib/transaction-utils";
 
 /** Refresh home stats + transactions list after create/update. */
 export function invalidateTransactionQueries(queryClient: QueryClient) {
@@ -89,19 +88,16 @@ export const useSendWhatsappPaymentCard = () => {
   } = useMutation({
     mutationFn: ({
       transactionId,
-      origin,
       networkId,
     }: {
       transactionId: string;
-      origin: WhatsappCardOrigin;
       networkId: string;
-    }) =>
-      unwrapAction(sendWhatsappPaymentCard(transactionId, origin, networkId)),
+    }) => unwrapAction(sendWhatsappPaymentCard(transactionId, networkId)),
   });
   return { sendWhatsappCard, isSendingWhatsappCard };
 };
 
-/** Réseaux de dépôt proposés au client (ru / sen) ; `enabled` = origine WhatsApp uniquement. */
+/** Réseaux de dépôt proposés au client pour une transaction entrante. */
 export const useGetPaymentNetworks = (
   transactionId: string | undefined,
   enabled: boolean,

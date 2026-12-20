@@ -36,22 +36,18 @@ export function isSenegalIncoming(code?: string) {
   return originFromCode(code) === "sen";
 }
 
-export type WhatsappCardOrigin = "ru" | "sen";
-
-/** Origine qui envoie les coordonnées par WhatsApp au lieu d’afficher les cartes. */
+/** Origine d’une transaction entrante : les coordonnées partent par WhatsApp. */
 export function whatsappCardOrigin(
   code?: string,
   fromCode?: string,
   countryName?: string,
-): WhatsappCardOrigin | null {
+): string | null {
   const from =
     originFromCode(code) ||
     (fromCode ?? "").trim().toLowerCase() ||
     (countryName ?? "").trim().toLowerCase();
 
-  if (from === "ru") return "ru";
-  if (from === "sen") return "sen";
-  return null;
+  return from || null;
 }
 
 export function isWaitingStatus(status: Status | string | undefined) {

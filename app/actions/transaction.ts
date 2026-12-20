@@ -147,7 +147,7 @@ export const updateTransaction = async (
   }) as Promise<ITrasanctionResponse>;
 };
 
-/** Réseaux de dépôt (avec carte active) proposables pour une transaction entrante ru / sen. */
+/** Réseaux de dépôt (avec carte active) proposables pour une transaction entrante. */
 export const getPaymentNetworks = async (
   transactionId: string,
 ): Promise<INetworkResponse[]> => {
@@ -160,24 +160,14 @@ export const getPaymentNetworks = async (
   }) as Promise<INetworkResponse[]>;
 };
 
-export const sendRussiaPaymentCard = async (
-  transactionId: string,
-  networkId: string,
-): Promise<{ ok: true }> => {
-  return sendWhatsappPaymentCard(transactionId, "ru", networkId);
-};
-
 export const sendWhatsappPaymentCard = async (
   transactionId: string,
-  origin: "ru" | "sen",
   networkId: string,
 ): Promise<{ ok: true }> => {
-  const path =
-    origin === "sen" ? "send-senegal-card" : "send-russia-card";
   return withAuthError(async () => {
     await requireAccessToken();
     const { data } = await instance.post(
-      `transactions/${apiPathSegment(transactionId)}/${path}`,
+      `transactions/${apiPathSegment(transactionId)}/send-card`,
       { networkId },
     );
     if (data?.ok !== true) {
