@@ -157,16 +157,22 @@ export const login = async (
 
 export const requestPasswordReset = async (
   identifier: AuthIdentifier,
-): Promise<{ message: string }> => {
+): Promise<{ message: string; otpChannel?: OtpChannel }> => {
   return withAuthError(async () => {
     const payload = emailOrPhonePayload(identifier);
-    const { data } = await instance.post(
+    const { data } = await instance.post<{
+      message?: string;
+      otpChannel?: string;
+    }>(
       "clients/forgot-password",
       payload,
       "phone" in payload ? OTP_DELIVERY_TIMEOUT : undefined,
     );
-    return data;
-  }) as Promise<{ message: string }>;
+    return {
+      message: data?.message ?? "Si un compte existe, un code a été envoyé.",
+      otpChannel: parseOtpChannel(data?.otpChannel) ?? undefined,
+    };
+  }) as Promise<{ message: string; otpChannel?: OtpChannel }>;
 };
 
 export const resetPassword = async (
@@ -270,16 +276,18 @@ export const confirmOtpUpdate = async (
   }) as Promise<number>;
 };
 
-export const resendOtp = async (identifier: AuthIdentifier) => {
+export const resendOtp = async (
+  identifier: AuthIdentifier,
+): Promise<{ otpChannel?: OtpChannel }> => {
   return withAuthError(async () => {
     const payload = identifierPayload(identifier);
-    await instance.post(
+    const { data } = await instance.post<{ otpChannel?: string }>(
       "auth/resend-otp",
       payload,
       "email" in payload ? undefined : OTP_DELIVERY_TIMEOUT,
     );
-    return "done";
-  });
+    return { otpChannel: parseOtpChannel(data?.otpChannel) ?? undefined };
+  }) as Promise<{ otpChannel?: OtpChannel }>;
 };
 
 /** True when the HttpOnly access cookie is present (JS cannot see it). */

@@ -98,6 +98,8 @@ function LoginFlow() {
   const [resetPhone, setResetPhone] = useState("");
   const [pendingResetIdentifier, setPendingResetIdentifier] =
     useState<AuthIdentifier | null>(null);
+  const [pendingResetOtpChannel, setPendingResetOtpChannel] =
+    useState<OtpChannel | null>(null);
   const [resetOtp, setResetOtp] = useState("");
   const [resetOtpError, setResetOtpError] = useState(false);
   const [resetStep, setResetStep] = useState<"password" | "otp">("password");
@@ -153,11 +155,13 @@ function LoginFlow() {
   );
 
   const loginOtpChannel: OtpChannel = pendingOtpChannel;
-  const resetOtpChannel: OtpChannel = pendingResetIdentifier
-    ? fallbackOtpChannel(pendingResetIdentifier)
-    : resetKind === "phone"
-      ? "whatsapp"
-      : "email";
+  const resetOtpChannel: OtpChannel =
+    pendingResetOtpChannel ??
+    (pendingResetIdentifier
+      ? fallbackOtpChannel(pendingResetIdentifier)
+      : resetKind === "phone"
+        ? "whatsapp"
+        : "email");
 
   const otpSentMessage = (channel: "whatsapp" | "email" | "unknown") =>
     channel === "whatsapp"
@@ -315,6 +319,7 @@ function LoginFlow() {
     setResetEmail("");
     setResetPhone("");
     setPendingResetIdentifier(null);
+    setPendingResetOtpChannel(null);
     setResetOtp("");
     setResetOtpError(false);
     setResetStep("password");
@@ -357,6 +362,7 @@ function LoginFlow() {
     if (!canRequestReset || !resetIdentifier) return;
 
     setPendingResetIdentifier(resetIdentifier);
+    setPendingResetOtpChannel(null);
     setResetStep("password");
     setResetOtp("");
     setResetOtpError(false);
@@ -370,11 +376,16 @@ function LoginFlow() {
     if (!canSetNewPassword || !pendingResetIdentifier) return;
 
     try {
-      await requestReset(pendingResetIdentifier);
+      const resetResult = await requestReset(pendingResetIdentifier);
+      if (resetResult.otpChannel) {
+        setPendingResetOtpChannel(resetResult.otpChannel);
+      }
       setResetOtp("");
       setResetOtpError(false);
       setResetStep("otp");
-      toast.success(otpSentMessage(resetOtpChannel));
+      toast.success(
+        otpSentMessage(resetResult.otpChannel ?? resetOtpChannel),
+      );
     } catch (error) {
       if (isOtpDeliveryFailed(error)) {
         toast.error(apiErrorMessage(error) ?? t("auth.otpDeliveryError"));
@@ -391,11 +402,16 @@ function LoginFlow() {
   const handleResendResetCode = async () => {
     if (!pendingResetIdentifier) return;
     try {
-      await requestReset(pendingResetIdentifier);
+      const resetResult = await requestReset(pendingResetIdentifier);
+      if (resetResult.otpChannel) {
+        setPendingResetOtpChannel(resetResult.otpChannel);
+      }
       setResetOtp("");
       setResetOtpError(false);
       restartResetOtpTtl();
-      toast.success(otpSentMessage(resetOtpChannel));
+      toast.success(
+        otpSentMessage(resetResult.otpChannel ?? resetOtpChannel),
+      );
     } catch (error) {
       if (isOtpDeliveryFailed(error)) {
         toast.error(apiErrorMessage(error) ?? t("auth.otpDeliveryError"));
@@ -512,10 +528,13 @@ function LoginFlow() {
   const handleResendOtp = async () => {
     if (!pendingIdentifier) return;
     try {
-      await resend();
+      const resent = await resend();
+      if (resent.otpChannel) {
+        setPendingOtpChannel(resent.otpChannel);
+      }
       resetOtpBuffer();
       restartLoginOtpTtl();
-      toast.success(otpSentMessage(loginOtpChannel));
+      toast.success(otpSentMessage(resent.otpChannel ?? loginOtpChannel));
     } catch {
       toast.error(t("auth.otpResendError"));
     }

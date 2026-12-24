@@ -211,11 +211,15 @@ export default function RegisterPage() {
   const handleResendOtp = async () => {
     if (!otpIdentifier) return;
     try {
-      await resend();
+      const resent = await resend();
+      const channel = resent.otpChannel ?? registerOtpChannel;
+      if (resent.otpChannel) {
+        setRegisterOtpChannel(resent.otpChannel);
+      }
       resetOtpBuffer();
       restartOtpTtl();
       toast.success(
-        registerOtpChannel === "whatsapp"
+        channel === "whatsapp"
           ? t("auth.otpSentWhatsapp")
           : t("auth.otpSentEmail"),
       );
