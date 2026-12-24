@@ -124,6 +124,7 @@ const fr = {
     fees: "Frais",
     totalPaid: "Total payé",
     amountReceived: "Montant reçu",
+    downloadReceipt: "Télécharger le reçu",
   },
   auth: {
     welcomeBack: "Bon",
@@ -390,6 +391,12 @@ const fr = {
     payNow: "Effectuer le paiement",
     sendCoordsWhatsapp: "Recevoir les coordonnées sur WhatsApp",
     sendingWhatsapp: "Envoi des coordonnées sur WhatsApp...",
+    showPaymentCoords: "Afficher les coordonnées",
+    loadingPaymentCoords: "Chargement des coordonnées...",
+    coordsAttachedHint:
+      "Payez sur ces coordonnées, puis ajoutez la preuve ci-dessous.",
+    downloadReceipt: "Télécharger le reçu",
+    receiptPending: "Le reçu n'est pas encore disponible.",
     chooseNetwork:
       "Choisissez le réseau ou la banque sur lequel vous allez déposer les fonds",
     noNetworks:
@@ -406,9 +413,8 @@ const fr = {
     updateProfile: "Mettre à jour mon profil",
     contactSupport: "Contacter les services client",
     russiaSendError:
-      "Impossible d'envoyer les coordonnées de paiement. Réessayez.",
-    needPaymentCoords:
-      "Recevez d'abord les coordonnées de paiement sur WhatsApp.",
+      "Impossible d'attacher le moyen de paiement. Réessayez.",
+    needPaymentCoords: "Choisissez d'abord un moyen de paiement.",
     supportWhatsappDraft:
       "Bonjour, je n'arrive pas à recevoir les coordonnées de paiement sur WhatsApp pour la transaction {txid}. Mon numéro WhatsApp n'est peut-être pas correct ou à jour sur mon profil. Merci de m'aider.",
   },

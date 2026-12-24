@@ -127,6 +127,7 @@ const ru: Messages = {
     fees: "Комиссия",
     totalPaid: "Итого оплачено",
     amountReceived: "Полученная сумма",
+    downloadReceipt: "Скачать квитанцию",
   },
   auth: {
     welcomeBack: "С",
@@ -399,6 +400,12 @@ const ru: Messages = {
     payNow: "Произвести оплату",
     sendCoordsWhatsapp: "Получить реквизиты в WhatsApp",
     sendingWhatsapp: "Отправка реквизитов в WhatsApp...",
+    showPaymentCoords: "Показать реквизиты",
+    loadingPaymentCoords: "Загрузка реквизитов...",
+    coordsAttachedHint:
+      "Оплатите по этим реквизитам, затем добавьте подтверждение ниже.",
+    downloadReceipt: "Скачать квитанцию",
+    receiptPending: "Квитанция пока недоступна.",
     chooseNetwork: "Выберите сеть, через которую вы внесёте средства",
     noNetworks: "Сейчас нет доступных способов пополнения. Попробуйте позже или обратитесь в поддержку.",
     resendCoords: "Отправить реквизиты ещё раз",
@@ -412,9 +419,8 @@ const ru: Messages = {
     updateProfile: "Обновить мой профиль",
     contactSupport: "Связаться со службой поддержки",
     russiaSendError:
-      "Не удалось отправить платёжные реквизиты. Попробуйте снова.",
-    needPaymentCoords:
-      "Сначала получите платёжные реквизиты в WhatsApp.",
+      "Не удалось привязать способ оплаты. Попробуйте снова.",
+    needPaymentCoords: "Сначала выберите способ оплаты.",
     supportWhatsappDraft:
       "Здравствуйте, я не получаю платёжные реквизиты в WhatsApp по транзакции {txid}. Возможно, мой номер WhatsApp указан неверно или не обновлён в профиле. Пожалуйста, помогите.",
   },

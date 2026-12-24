@@ -14,6 +14,8 @@ export interface IFee {
 
 /** Compte de paiement imbriqué sur une transaction v3 */
 export interface ICard {
+  content?: string;
+  isLink?: boolean;
   fullName?: string;
   phone?: string;
 }

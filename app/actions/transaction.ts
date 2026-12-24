@@ -160,10 +160,17 @@ export const getPaymentNetworks = async (
   }) as Promise<INetworkResponse[]>;
 };
 
-export const sendWhatsappPaymentCard = async (
+export type AssignedPaymentCard = {
+  content?: string;
+  isLink?: boolean;
+  phone?: string;
+  fullName?: string;
+};
+
+export const assignPaymentCard = async (
   transactionId: string,
   networkId: string,
-): Promise<{ ok: true }> => {
+): Promise<{ ok: true; card?: AssignedPaymentCard }> => {
   return withAuthError(async () => {
     await requireAccessToken();
     const { data } = await instance.post(
@@ -171,10 +178,10 @@ export const sendWhatsappPaymentCard = async (
       { networkId },
     );
     if (data?.ok !== true) {
-      throw new AuthHttpError(502, "service_unavailable");
+      throw new AuthHttpError(404, "not_found");
     }
-    return data as { ok: true };
-  }) as Promise<{ ok: true }>;
+    return data as { ok: true; card?: AssignedPaymentCard };
+  }) as Promise<{ ok: true; card?: AssignedPaymentCard }>;
 };
 
 export const getTransactionById = async (

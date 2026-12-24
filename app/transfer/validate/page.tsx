@@ -8,6 +8,7 @@ import {
   ArrowRight,
   Check,
   Copy,
+  Download,
   Eye,
   FileText,
   Hourglass,
@@ -26,15 +27,14 @@ import {
   isTransactionPaid,
   isWaitingStatus,
   parseTransactionRoute,
-  whatsappCardOrigin,
+  paymentCardOrigin as resolvePaymentCardOrigin,
 } from "@/lib/transaction-utils";
 import Loading from "@/components/Loading";
 import { TransactionDetailsModal } from "@/components/transaction-details-modal";
-import { Auth } from "@/providers/AuthContext";
 import {
   useGetTransactonById,
   useUpdateTransaction,
-  useSendWhatsappPaymentCard,
+  useAssignPaymentCard,
   useGetPaymentNetworks,
   invalidateTransactionQueries,
 } from "@/hooks/useTransaction";
@@ -54,17 +54,15 @@ import {
   isNotFound,
   isRateLimited,
   isValidationError,
-  toAuthHttpError,
   unwrapAction,
 } from "@/lib/auth-errors";
-import { openSupportChat } from "@/lib/chatbot";
-import { InfoModal } from "@/components/info-modal";
 import axios from "axios";
 import type { ITrasanctionResponse } from "@/types/transaction";
 import { Status } from "@/types/transaction";
+import type { ICard, IResponseCard } from "@/types/networks";
+import { downloadAttachedFile } from "@/lib/storage-uri";
 import { useGetCards, useGetCountries } from "@/hooks/useCountry";
 import { ICountry } from "@/types/country";
-import type { IResponseCard } from "@/types/networks";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { useT } from "@/lib/i18n";
@@ -113,17 +111,6 @@ function getTransferStatusView(
   };
 }
 
-function isRussiaWhatsappIssue(error: unknown) {
-  const err = toAuthHttpError(error);
-  if (!err) return false;
-  if (err.status === 502) return true;
-  if (err.status === 400) {
-    const message = (err.apiMessage ?? "").toLowerCase();
-    return message.includes("whatsapp");
-  }
-  return false;
-}
-
 function TransferStatusIcon({ variant }: { variant: StatusVariant }) {
   return (
     <div
@@ -160,29 +147,20 @@ function ValidateFlow() {
   const params = useSearchParams();
   const txId = params.get("id") ?? undefined;
 
-  const {
-    state: { user },
-  } = Auth();
-
   const { countries } = useGetCountries();
 
   const { transaction, isGettingTransaction, isTransactionError, refetch } =
     useGetTransactonById(txId);
 
   const { isUpdatingTransaction } = useUpdateTransaction();
-  const { sendWhatsappCard, isSendingWhatsappCard } =
-    useSendWhatsappPaymentCard();
+  const { assignCard, isAssigningPaymentCard } = useAssignPaymentCard();
   const queryClient = useQueryClient();
 
   const [paidLocally, setPaidLocally] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
-  const [whatsappCardSent, setWhatsappCardSent] = useState(false);
-  const [whatsappSendFailed, setWhatsappSendFailed] = useState(false);
+  const [assignedCard, setAssignedCard] = useState<ICard | null>(null);
   const [pickedNetworkId, setPickedNetworkId] = useState<string | null>(null);
-  const [whatsappModal, setWhatsappModal] = useState<"sent" | "whatsapp" | null>(
-    null,
-  );
   const [proofFiles, setProofFiles] = useState<
     { file: File; previewUrl: string }[]
   >([]);
@@ -208,31 +186,27 @@ function ValidateFlow() {
     );
   }, [countries, fromCode]);
 
-  const paymentCardOrigin = whatsappCardOrigin(
+  const paymentOrigin = resolvePaymentCardOrigin(
     tx?.code,
     fromCode,
     countryFrom?.name,
   );
-  const isWhatsappCardOrigin = paymentCardOrigin !== null;
-  // Hors Russie, le client choisit d’abord le réseau de dépôt : c’est
-  // ce réseau qui sera lié à la transaction et envoyé sur WhatsApp.
+  const isPaymentCardOrigin = paymentOrigin !== null;
   const mustChooseDepositNetwork =
-    paymentCardOrigin !== null && paymentCardOrigin !== "ru";
+    paymentOrigin !== null && paymentOrigin !== "ru";
 
   const { cards, isLoading: isLoadingCards } = useGetCards(
-    isWhatsappCardOrigin ? undefined : countryFrom?.id,
+    isPaymentCardOrigin ? undefined : countryFrom?.id,
   );
 
   const {
     paymentNetworks,
     isLoadingPaymentNetworks,
     isPaymentNetworksError,
-  } = useGetPaymentNetworks(tx?.id ?? txId, isWhatsappCardOrigin);
+  } = useGetPaymentNetworks(tx?.id ?? txId, isPaymentCardOrigin);
 
-  // Un seul réseau disponible : inutile de demander au client de le choisir.
-  // La transaction a déjà sa carte (envoi précédent, même après rechargement) :
-  // le backend renvoie toujours la même, le choix du réseau n'a plus d'effet.
-  const hasLinkedCard = isWhatsappCardOrigin && (!!tx?.card || whatsappCardSent);
+  const linkedCard = tx?.card ?? assignedCard;
+  const hasLinkedCard = isPaymentCardOrigin && !!linkedCard;
 
   const selectedNetworkId =
     pickedNetworkId &&
@@ -303,35 +277,21 @@ function ValidateFlow() {
     });
   };
 
-  const whatsappAlreadySent = isWhatsappCardOrigin && whatsappCardSent;
-
-  const handleSendWhatsappCard = async () => {
-    if (
-      !tx ||
-      !paymentCardOrigin ||
-      !selectedNetworkId ||
-      isSendingWhatsappCard
-    )
+  const handleAssignPaymentCard = async () => {
+    if (!tx || !paymentOrigin || !selectedNetworkId || isAssigningPaymentCard)
       return;
     if (mustChooseDepositNetwork && !hasLinkedCard && !pickedNetworkId) return;
     const transactionId = tx.id ?? txId;
     if (!transactionId) return;
 
     try {
-      await sendWhatsappCard({
+      const result = await assignCard({
         transactionId,
         networkId: selectedNetworkId,
       });
-      setWhatsappCardSent(true);
-      setWhatsappSendFailed(false);
-      setWhatsappModal("sent");
+      if (result.card) setAssignedCard(result.card);
       await invalidateTransactionQueries(queryClient);
-    } catch (error) {
-      setWhatsappSendFailed(true);
-      if (isRussiaWhatsappIssue(error)) {
-        setWhatsappModal("whatsapp");
-        return;
-      }
+    } catch {
       toast.error(t("validate.russiaSendError"));
     }
   };
@@ -355,7 +315,7 @@ function ValidateFlow() {
 
   const handleConfirm = async () => {
     if (!tx || !txId || isSubmitting) return;
-    if (!tx.card && !whatsappCardSent) {
+    if (!tx.card && !assignedCard) {
       toast.error(t("validate.needPaymentCoords"));
       return;
     }
@@ -497,6 +457,25 @@ function ValidateFlow() {
           <span className={styles.txidPill}>{tx.txid}</span>
 
           <div className={styles.successActions}>
+            {(tx.status === Status.FINISH || tx.status === "FINISH") &&
+              (tx.receipts?.[0] ? (
+                <button
+                  type="button"
+                  className={styles.payBtn}
+                  onClick={() =>
+                    downloadAttachedFile(
+                      tx.receipts![0].uri,
+                      `recu-${tx.txid}.pdf`,
+                    )
+                  }
+                >
+                  <Download size={18} /> {t("validate.downloadReceipt")}
+                </button>
+              ) : (
+                <p className={styles.payMethodsHint}>
+                  {t("validate.receiptPending")}
+                </p>
+              ))}
             <button
               className={styles.payBtn}
               onClick={() => setShowDetails(true)}
@@ -587,7 +566,7 @@ function ValidateFlow() {
           </div>
         </div>
 
-        {tx.card && !isWhatsappCardOrigin && (
+        {tx.card && !isPaymentCardOrigin && (
           <div className={styles.card}>
             <p className={styles.cardTitle}>{t("validate.paymentAccount")}</p>
             <div className={styles.rows}>
@@ -622,14 +601,50 @@ function ValidateFlow() {
               <p className={styles.payMethodsTitle}>
                 {t("validate.paymentMethod")}
               </p>
-              {isWhatsappCardOrigin ? (
+              {isPaymentCardOrigin ? (
                 <div className={styles.russiaPay}>
-                  {whatsappAlreadySent ? (
-                    <p className={styles.payMethodsHint}>
-                      {t("validate.russiaSentHint")}
-                    </p>
-                  ) : null}
-                  {isLoadingPaymentNetworks ? (
+                  {hasLinkedCard ? (
+                    <>
+                      <p className={styles.payMethodsHint}>
+                        {t("validate.coordsAttachedHint")}
+                      </p>
+                      {linkedCard?.isLink ? (
+                        <Link
+                          className={styles.payLink}
+                          href={
+                            linkedCard.content || linkedCard.phone || "#"
+                          }
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          {linkedCard.fullName ||
+                            linkedCard.content ||
+                            linkedCard.phone}
+                        </Link>
+                      ) : (
+                        <div className={styles.payContainer}>
+                          <span className={styles.payContent}>
+                            {linkedCard?.fullName ? (
+                              <strong>{linkedCard.fullName} : </strong>
+                            ) : null}
+                            {linkedCard?.content || linkedCard?.phone || ""}
+                          </span>
+                          <button
+                            type="button"
+                            className={styles.copyBtn}
+                            aria-label={t("validate.copyPaymentAria")}
+                            onClick={() =>
+                              handleCopyPayment(
+                                linkedCard?.content || linkedCard?.phone || "",
+                              )
+                            }
+                          >
+                            <Copy size={16} />
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  ) : isLoadingPaymentNetworks ? (
                     <p className={styles.payMethodsHint}>
                       {t("validate.loadingPayment")}
                     </p>
@@ -637,52 +652,59 @@ function ValidateFlow() {
                     <p className={styles.payMethodsHint}>
                       {t("validate.noNetworks")}
                     </p>
-                  ) : showNetworkChoice ? (
+                  ) : (
                     <>
-                      <p className={styles.payMethodsHint}>
-                        {t("validate.chooseNetwork")}
-                      </p>
-                      <div
-                        className={styles.networkChips}
-                        role="radiogroup"
-                        aria-label={t("validate.chooseNetwork")}
+                      {showNetworkChoice ? (
+                        <>
+                          <p className={styles.payMethodsHint}>
+                            {t("validate.chooseNetwork")}
+                          </p>
+                          <div
+                            className={styles.networkChips}
+                            role="radiogroup"
+                            aria-label={t("validate.chooseNetwork")}
+                          >
+                            {paymentNetworks.map((network) => {
+                              const isSelected =
+                                selectedNetworkId === network.id;
+                              return (
+                                <button
+                                  key={network.id}
+                                  type="button"
+                                  role="radio"
+                                  aria-checked={isSelected}
+                                  className={`${styles.networkChip} ${isSelected ? styles.networkChipActive : ""}`}
+                                  onClick={() =>
+                                    setPickedNetworkId(network.id)
+                                  }
+                                  disabled={isAssigningPaymentCard}
+                                >
+                                  {network.pubicName}
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </>
+                      ) : null}
+                      <button
+                        type="button"
+                        className={styles.payBtn}
+                        onClick={handleAssignPaymentCard}
+                        disabled={
+                          isAssigningPaymentCard || !selectedNetworkId
+                        }
                       >
-                        {paymentNetworks.map((network) => {
-                          const isSelected = selectedNetworkId === network.id;
-                          return (
-                            <button
-                              key={network.id}
-                              type="button"
-                              role="radio"
-                              aria-checked={isSelected}
-                              className={`${styles.networkChip} ${isSelected ? styles.networkChipActive : ""}`}
-                              onClick={() => setPickedNetworkId(network.id)}
-                              disabled={isSendingWhatsappCard}
-                            >
-                              {network.pubicName}
-                            </button>
-                          );
-                        })}
-                      </div>
+                        {isAssigningPaymentCard ? (
+                          <>
+                            <span className={styles.spinner} />{" "}
+                            {t("validate.loadingPaymentCoords")}
+                          </>
+                        ) : (
+                          t("validate.showPaymentCoords")
+                        )}
+                      </button>
                     </>
-                  ) : null}
-                  <button
-                    type="button"
-                    className={styles.payBtn}
-                    onClick={handleSendWhatsappCard}
-                    disabled={isSendingWhatsappCard || !selectedNetworkId}
-                  >
-                    {isSendingWhatsappCard ? (
-                      <>
-                        <span className={styles.spinner} />{" "}
-                        {t("validate.sendingWhatsapp")}
-                      </>
-                    ) : whatsappAlreadySent || whatsappSendFailed ? (
-                      t("validate.resendCoords")
-                    ) : (
-                      t("validate.sendCoordsWhatsapp")
-                    )}
-                  </button>
+                  )}
                 </div>
               ) : isLoadingCards ? (
                 <p className={styles.payMethodsHint}>
@@ -849,7 +871,10 @@ function ValidateFlow() {
               type="button"
               onClick={handleConfirm}
               disabled={
-                isSubmitting || isUpdatingTransaction || !proofFiles.length
+                isSubmitting ||
+                isUpdatingTransaction ||
+                !proofFiles.length ||
+                (isPaymentCardOrigin && !linkedCard)
               }
             >
               {isSubmitting || isUpdatingTransaction ? (
@@ -865,49 +890,6 @@ function ValidateFlow() {
           </div>
         )}
       </div>
-
-      <InfoModal
-        open={whatsappModal === "sent"}
-        onClose={() => setWhatsappModal(null)}
-        titleId="russia-card-sent-title"
-        title={t("validate.russiaSentTitle")}
-        actions={[
-          {
-            label: t("schedule.understood"),
-            onClick: () => setWhatsappModal(null),
-          },
-        ]}
-      >
-        <p>{t("validate.russiaSentBody")}</p>
-      </InfoModal>
-
-      <InfoModal
-        open={whatsappModal === "whatsapp"}
-        onClose={() => setWhatsappModal(null)}
-        titleId="russia-card-whatsapp-title"
-        title={t("validate.russiaWhatsappTitle")}
-        actions={[
-          {
-            label: t("validate.updateProfile"),
-            onClick: () => {
-              setWhatsappModal(null);
-              router.push("/profile");
-            },
-          },
-          {
-            label: t("validate.contactSupport"),
-            variant: "ghost",
-            onClick: () => {
-              setWhatsappModal(null);
-              openSupportChat(
-                t("validate.supportWhatsappDraft", { txid: tx.txid }),
-              );
-            },
-          },
-        ]}
-      >
-        <p>{t("validate.russiaWhatsappBody")}</p>
-      </InfoModal>
     </main>
   );
 }

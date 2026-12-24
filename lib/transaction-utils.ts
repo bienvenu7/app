@@ -36,8 +36,8 @@ export function isSenegalIncoming(code?: string) {
   return originFromCode(code) === "sen";
 }
 
-/** Origine d’une transaction entrante : les coordonnées partent par WhatsApp. */
-export function whatsappCardOrigin(
+/** Origine d’une transaction : le client choisit un réseau, la carte est attachée. */
+export function paymentCardOrigin(
   code?: string,
   fromCode?: string,
   countryName?: string,

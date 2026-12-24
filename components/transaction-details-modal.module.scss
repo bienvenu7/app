@@ -164,3 +164,23 @@
   background: $border;
   margin: 4px 0 8px;
 }
+
+.footer {
+  padding: 14px 20px 18px;
+  border-top: 1px solid $border;
+}
+
+.downloadBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  padding: 14px;
+  border-radius: 999px;
+  background: linear-gradient(160deg, #141b2b 0%, #0e1422 100%);
+  color: $gold;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}

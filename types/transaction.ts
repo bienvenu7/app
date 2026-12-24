@@ -63,6 +63,10 @@ export interface ITrasanctionResponse {
   createdAt: string;
   Network?: Pick<INetworkResponse, "name" | "pubicName">;
   card?: ICard;
+  receipts?: {
+    uri: string;
+    filename: string;
+  }[];
 }
 
 export type ClientTransaction = ITrasanctionResponse;

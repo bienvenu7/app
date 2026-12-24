@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import { ArrowRight, X } from "lucide-react";
+import { ArrowRight, Download, X } from "lucide-react";
+import { downloadAttachedFile } from "@/lib/storage-uri";
 import { formatMoney, RUSSIA } from "@/lib/data";
 import {
   formatTransactionStatus,
@@ -180,6 +181,22 @@ export function TransactionDetailsModal({
             </div>
           </div>
         </div>
+        {tx.receipts?.[0] ? (
+          <div className={styles.footer}>
+            <button
+              type="button"
+              className={styles.downloadBtn}
+              onClick={() =>
+                downloadAttachedFile(
+                  tx.receipts![0].uri,
+                  `recu-${tx.txid}.pdf`,
+                )
+              }
+            >
+              <Download size={18} /> {t("txDetails.downloadReceipt")}
+            </button>
+          </div>
+        ) : null}
       </motion.div>
     </div>
   );

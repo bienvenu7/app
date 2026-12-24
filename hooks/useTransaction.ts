@@ -7,7 +7,7 @@ import {
   getDailyLimit,
   getPaymentNetworks,
   getTransactionsStatsMonthly,
-  sendWhatsappPaymentCard,
+  assignPaymentCard,
   updateTransaction,
 } from "@/app/actions/transaction";
 import type { ITrasanctionData } from "@/types/transaction";
@@ -81,10 +81,10 @@ export const useGetTransactonById = (id: string | undefined) => {
   return { transaction, isGettingTransaction, isTransactionError, refetch };
 };
 
-export const useSendWhatsappPaymentCard = () => {
+export const useAssignPaymentCard = () => {
   const {
-    isPending: isSendingWhatsappCard,
-    mutateAsync: sendWhatsappCard,
+    isPending: isAssigningPaymentCard,
+    mutateAsync: assignCard,
   } = useMutation({
     mutationFn: ({
       transactionId,
@@ -92,9 +92,9 @@ export const useSendWhatsappPaymentCard = () => {
     }: {
       transactionId: string;
       networkId: string;
-    }) => unwrapAction(sendWhatsappPaymentCard(transactionId, networkId)),
+    }) => unwrapAction(assignPaymentCard(transactionId, networkId)),
   });
-  return { sendWhatsappCard, isSendingWhatsappCard };
+  return { assignCard, isAssigningPaymentCard };
 };
 
 /** Réseaux de dépôt proposés au client pour une transaction entrante. */
