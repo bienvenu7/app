@@ -148,13 +148,13 @@ const fr = {
     forgotResetTitle: "Nouveau",
     forgotResetTitleEm: "mot de passe",
     forgotResetSubtitle:
-      "Saisissez le code reçu (valide 10 min) et choisissez un nouveau mot de passe.",
+      "Veuillez entrer le code à 6 chiffres reçu par email ou WhatsApp, puis choisissez un nouveau mot de passe.",
     forgotResetSubtitleWhatsapp:
-      "Saisissez le code reçu sur WhatsApp (valide 10 min) et choisissez un nouveau mot de passe.",
+      "Veuillez entrer le code à 6 chiffres reçu par email ou WhatsApp, puis choisissez un nouveau mot de passe.",
     forgotResetSubtitleEmail:
-      "Saisissez le code reçu par email (valide 10 min) et choisissez un nouveau mot de passe.",
+      "Veuillez entrer le code à 6 chiffres reçu par email ou WhatsApp, puis choisissez un nouveau mot de passe.",
     forgotResetSubtitleUnknown:
-      "Saisissez le code reçu sur WhatsApp ou par email (valide 10 min) et choisissez un nouveau mot de passe.",
+      "Veuillez entrer le code à 6 chiffres reçu par email ou WhatsApp, puis choisissez un nouveau mot de passe.",
     sendResetCode: "Envoyer le code",
     sendingResetCode: "Envoi du code...",
     resetCodeSent: "Si un compte existe, un code a été envoyé.",
@@ -170,11 +170,14 @@ const fr = {
       "Vérifiez le code (6 caractères) et le mot de passe.",
     verifyCode: "Vérifiez votre",
     verifyCodeEm: "code",
-    enterOtpSentTo: "Entrez le code à 6 chiffres envoyé à",
-    enterOtpWhatsapp: "Entrez le code à 6 chiffres envoyé sur WhatsApp.",
-    enterOtpEmail: "Entrez le code à 6 chiffres envoyé par email.",
+    enterOtpSentTo:
+      "Veuillez entrer le code à 6 chiffres reçu par email ou WhatsApp.",
+    enterOtpWhatsapp:
+      "Veuillez entrer le code à 6 chiffres reçu par email ou WhatsApp.",
+    enterOtpEmail:
+      "Veuillez entrer le code à 6 chiffres reçu par email ou WhatsApp.",
     enterOtpUnknown:
-      "Entrez le code à 6 chiffres envoyé sur WhatsApp ou par email.",
+      "Veuillez entrer le code à 6 chiffres reçu par email ou WhatsApp.",
     otpExpiresIn: "Le code expire dans {seconds} s.",
     otpExpired: "Le code a expiré. Demandez-en un nouveau.",
     whatsappNumber: "Numéro WhatsApp",

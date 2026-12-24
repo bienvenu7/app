@@ -34,7 +34,6 @@ import { Auth } from "@/providers/AuthContext";
 import type { ICountry } from "@/types/country";
 import { useT } from "@/lib/i18n";
 import {
-  identifierDisplay,
   type AuthIdentifier,
   type OtpChannel,
 } from "@/lib/auth-identifier";
@@ -541,16 +540,7 @@ export default function RegisterPage() {
                   {t("auth.verifyCode")} <em>{t("auth.verifyCodeEm")}</em>
                 </h1>
                 <p className={styles.subtitle}>
-                  {registerOtpChannel === "whatsapp"
-                    ? t("auth.enterOtpWhatsapp")
-                    : t("auth.enterOtpEmail")}{" "}
-                  <span className={styles.otpEmail}>
-                    {pendingOtpIdentifier
-                      ? identifierDisplay(pendingOtpIdentifier)
-                      : registerOtpChannel === "whatsapp"
-                        ? whatsappNumber
-                        : email.trim()}
-                  </span>
+                  {t("auth.enterOtpUnknown")}
                 </p>
               </div>
 

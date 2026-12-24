@@ -45,10 +45,7 @@ import {
 } from "@/lib/storage";
 import { useOtpTtl } from "@/hooks/useOtpTtl";
 import type { AuthIdentifier, LoginMethod, OtpChannel } from "@/lib/auth-identifier";
-import {
-  fallbackOtpChannel,
-  identifierDisplay,
-} from "@/lib/auth-identifier";
+import { fallbackOtpChannel } from "@/lib/auth-identifier";
 import {
   LOGIN_OTP_TTL_MS,
   RESET_OTP_TTL_MS,
@@ -169,13 +166,6 @@ function LoginFlow() {
       : channel === "email"
         ? t("auth.otpSentEmail")
         : t("auth.otpSent");
-
-  const otpEnterMessage = (channel: "whatsapp" | "email" | "unknown") =>
-    channel === "whatsapp"
-      ? t("auth.enterOtpWhatsapp")
-      : channel === "email"
-        ? t("auth.enterOtpEmail")
-        : t("auth.enterOtpUnknown");
 
   useEffect(() => {
     const saved = getValidPinAuth();
@@ -982,17 +972,7 @@ function LoginFlow() {
                   <em>{t("auth.forgotResetTitleEm")}</em>
                 </h1>
                 <p className={styles.subtitle}>
-                  {resetOtpChannel === "whatsapp"
-                    ? t("auth.forgotResetSubtitleWhatsapp")
-                    : resetOtpChannel === "email"
-                      ? t("auth.forgotResetSubtitleEmail")
-                      : t("auth.forgotResetSubtitleUnknown")}
-                  <br />
-                  <span className={styles.otpEmail}>
-                    {pendingResetIdentifier
-                      ? identifierDisplay(pendingResetIdentifier)
-                      : ""}
-                  </span>
+                  {t("auth.forgotResetSubtitleUnknown")}
                 </p>
               </div>
             ) : (
@@ -1147,15 +1127,7 @@ function LoginFlow() {
                 {t("auth.verifyCode")} <em>{t("auth.verifyCodeEm")}</em>
               </h1>
               <p className={styles.subtitle}>
-                {otpEnterMessage(loginOtpChannel)}
-                {pendingIdentifier ? (
-                  <>
-                    {" "}
-                    <span className={styles.otpEmail}>
-                      {identifierDisplay(pendingIdentifier)}
-                    </span>
-                  </>
-                ) : null}
+                {t("auth.enterOtpUnknown")}
               </p>
             </div>
 

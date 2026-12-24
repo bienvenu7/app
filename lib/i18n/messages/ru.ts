@@ -151,13 +151,13 @@ const ru: Messages = {
     forgotResetTitle: "Новый",
     forgotResetTitleEm: "пароль",
     forgotResetSubtitle:
-      "Введите полученный код (действителен 10 мин) и новый пароль.",
+      "Введите 6-значный код, полученный по email или в WhatsApp, затем новый пароль.",
     forgotResetSubtitleWhatsapp:
-      "Введите код из WhatsApp (действителен 10 мин) и новый пароль.",
+      "Введите 6-значный код, полученный по email или в WhatsApp, затем новый пароль.",
     forgotResetSubtitleEmail:
-      "Введите код из письма (действителен 10 мин) и новый пароль.",
+      "Введите 6-значный код, полученный по email или в WhatsApp, затем новый пароль.",
     forgotResetSubtitleUnknown:
-      "Введите код из WhatsApp или письма (действителен 10 мин) и новый пароль.",
+      "Введите 6-значный код, полученный по email или в WhatsApp, затем новый пароль.",
     sendResetCode: "Отправить код",
     sendingResetCode: "Отправка кода...",
     resetCodeSent:
@@ -174,11 +174,14 @@ const ru: Messages = {
       "Проверьте код (6 символов) и пароль.",
     verifyCode: "Проверьте ваш",
     verifyCodeEm: "код",
-    enterOtpSentTo: "Введите 6-значный код, отправленный на",
-    enterOtpWhatsapp: "Введите 6-значный код из WhatsApp.",
-    enterOtpEmail: "Введите 6-значный код из письма.",
+    enterOtpSentTo:
+      "Введите 6-значный код, полученный по email или в WhatsApp.",
+    enterOtpWhatsapp:
+      "Введите 6-значный код, полученный по email или в WhatsApp.",
+    enterOtpEmail:
+      "Введите 6-значный код, полученный по email или в WhatsApp.",
     enterOtpUnknown:
-      "Введите 6-значный код из WhatsApp или письма.",
+      "Введите 6-значный код, полученный по email или в WhatsApp.",
     otpExpiresIn: "Код истекает через {seconds} с.",
     otpExpired: "Код истёк. Запросите новый.",
     whatsappNumber: "Номер WhatsApp",
